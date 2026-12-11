@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(titulo)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${titulo} + ' · Taller Relacional'">Taller Relacional</title>
+    <link rel="stylesheet" th:href="@{/css/estilos.css}">
+</head>
+<body>
+
+<header th:fragment="cabecera" class="site-header">
+    <div>
+        <strong th:text="'Servicio Técnico · Persistencia Relacional'">Servicio Técnico · Persistencia Relacional</strong>
+    </div>
+    <nav class="main-nav" aria-label="Navegación principal">
+        <a th:href="@{/averias}">Averías (1:N)</a>
+        <a th:href="@{/usuarios}">Usuarios (Padre)</a>
+        <a th:href="@{/aparatos}">Aparatos y Marcas (N:M)</a>
+    </nav>
+</header>
+
+<footer th:fragment="pie" class="site-footer">
+    <span th:text="'Spring Boot + JPA/Hibernate + MariaDB/MySQL'">Spring Boot + JPA/Hibernate + MariaDB/MySQL</span>
+    <span th:text="'open-in-view=false · FetchType.LAZY'">open-in-view=false · FetchType.LAZY</span>
+</footer>
+
+</body>
+</html>

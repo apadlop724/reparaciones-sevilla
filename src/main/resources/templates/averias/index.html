@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Averías')}"></head>
+<body>
+
+<header th:replace="~{fragments/layout :: cabecera}"></header>
+
+<main>
+    <h1>Gestión de Averías</h1>
+
+    <div th:if="${mensajeExito}" class="alerta-exito" th:text="${mensajeExito}"></div>
+
+
+    <h2>Nueva avería</h2>
+    <form th:action="@{/averias}" th:object="${averiaForm}" method="post" class="grid-form" novalidate>
+        <div class="campo">
+            <label for="idUsuario">Cliente / Usuario *</label>
+            <select id="idUsuario" th:field="*{idUsuario}">
+                <option value="">-- Selecciona un usuario --</option>
+                <option th:each="u : ${usuarios}"
+                        th:value="${u.idUsuario}"
+                        th:text="${u.nombre} + ' (' + ${u.telefono} + ')'"></option>
+            </select>
+            <span class="error" th:if="${#fields.hasErrors('idUsuario')}" th:errors="*{idUsuario}"></span>
+        </div>
+
+        <div class="campo">
+            <label for="electrodomestico">Electrodoméstico *</label>
+            <input id="electrodomestico" type="text" th:field="*{electrodomestico}" placeholder="Ej. Lavadora">
+            <span class="error" th:if="${#fields.hasErrors('electrodomestico')}" th:errors="*{electrodomestico}"></span>
+        </div>
+
+        <div class="campo">
+            <label for="marca">Marca</label>
+            <input id="marca" type="text" th:field="*{marca}" placeholder="Ej. Bosch">
+            <span class="error" th:if="${#fields.hasErrors('marca')}" th:errors="*{marca}"></span>
+        </div>
+
+        <div class="campo">
+            <label for="estado">Estado *</label>
+            <select id="estado" th:field="*{estado}">
+                <option th:each="est : ${estados}"
+                        th:value="${est}"
+                        th:text="${est.name()}"></option>
+            </select>
+            <span class="error" th:if="${#fields.hasErrors('estado')}" th:errors="*{estado}"></span>
+        </div>
+
+        <div class="campo">
+            <label for="coste">Coste (€) *</label>
+            <input id="coste" type="number" step="0.01" th:field="*{coste}">
+            <span class="error" th:if="${#fields.hasErrors('coste')}" th:errors="*{coste}"></span>
+        </div>
+
+        <div class="campo">
+            <label for="importe">Importe (€) *</label>
+            <input id="importe" type="number" step="0.01" th:field="*{importe}">
+            <span class="error" th:if="${#fields.hasErrors('importe')}" th:errors="*{importe}"></span>
+        </div>
+
+        <div class="campo">
+            <label for="fecha">Fecha *</label>
+            <input id="fecha" type="datetime-local" th:field="*{fecha}">
+            <span class="error" th:if="${#fields.hasErrors('fecha')}" th:errors="*{fecha}"></span>
+        </div>
+
+        <div class="campo ancho">
+            <label for="descripcionAveria">Descripción de la avería *</label>
+            <textarea id="descripcionAveria" rows="2" th:field="*{descripcionAveria}"></textarea>
+            <span class="error" th:if="${#fields.hasErrors('descripcionAveria')}" th:errors="*{descripcionAveria}"></span>
+        </div>
+
+        <div class="campo ancho">
+            <label for="solucion">Solución aplicada (opcional)</label>
+            <textarea id="solucion" rows="2" th:field="*{solucion}"></textarea>
+            <span class="error" th:if="${#fields.hasErrors('solucion')}" th:errors="*{solucion}"></span>
+        </div>
+
+        <div class="campo ancho">
+            <button type="submit">Guardar avería</button>
+        </div>
+    </form>
+
+    <h2>Buscar y filtrar</h2>
+    <form th:action="@{/averias}" method="get" class="grid-form">
+        <div class="campo">
+            <label for="texto">Texto parcial</label>
+            <input id="texto" type="text" name="texto" th:value="${textoFiltro}" placeholder="Electrodoméstico, marca o detalle...">
+        </div>
+
+        <div class="campo">
+            <label for="estadoFiltro">Estado</label>
+            <select id="estadoFiltro" name="estado">
+                <option value="">Todos los estados</option>
+                <option th:each="est : ${estados}"
+                        th:value="${est}"
+                        th:selected="${estadoFiltro == est}"
+                        th:text="${est.name()}"></option>
+            </select>
+        </div>
+
+        <div class="campo">
+            <label for="idUsuarioFiltro">Usuario</label>
+            <select id="idUsuarioFiltro" name="idUsuario">
+                <option value="">Todos los usuarios</option>
+                <option th:each="u : ${usuarios}"
+                        th:value="${u.idUsuario}"
+                        th:selected="${usuarioFiltro == u.idUsuario}"
+                        th:text="${u.nombre}"></option>
+            </select>
+        </div>
+
+        <div class="campo ancho acciones-inline">
+            <button type="submit">Filtrar</button>
+            <a th:href="@{/averias}" class="btn btn-secundario">Limpiar</a>
+        </div>
+    </form>
+
+    <h2>Listado de averías</h2>
+    <p th:text="'Total de registros: ' + ${paginaAverias.totalElements} + ' · Página ' + (${paginaAverias.number} + 1) + ' de ' + (${paginaAverias.totalPages} == 0 ? 1 : ${paginaAverias.totalPages})"></p>
+
+    <p th:if="${paginaAverias.isEmpty()}">No se han encontrado averías con los criterios seleccionados.</p>
+
+    <div class="tabla-responsive" th:if="${!paginaAverias.isEmpty()}">
+    <table>
+            <thead>
+            <tr>
+                <th>
+                    <a th:href="@{/averias(page=0, size=${paginaAverias.size}, sort='idAveria,asc', texto=${textoFiltro}, estado=${estadoFiltro}, idUsuario=${usuarioFiltro})}"
+                       th:text="'ID'">ID</a>
+                </th>
+                <th>
+                    <a th:href="@{/averias(page=0, size=${paginaAverias.size}, sort='electrodomestico,asc', texto=${textoFiltro}, estado=${estadoFiltro}, idUsuario=${usuarioFiltro})}"
+                       th:text="'Electrodoméstico'">Electrodoméstico</a>
+                </th>
+                <th>Marca</th>
+                <th>Usuario</th>
+                <th>Descripción</th>
+                <th>Coste</th>
+                <th>Importe</th>
+                <th>
+                    <a th:href="@{/averias(page=0, size=${paginaAverias.size}, sort='estado,asc', texto=${textoFiltro}, estado=${estadoFiltro}, idUsuario=${usuarioFiltro})}"
+                       th:text="'Estado'">Estado</a>
+                </th>
+                <th>
+                    <a th:href="@{/averias(page=0, size=${paginaAverias.size}, sort='fecha,desc', texto=${textoFiltro}, estado=${estadoFiltro}, idUsuario=${usuarioFiltro})}"
+                       th:text="'Fecha'">Fecha</a>
+                </th>
+                <th>Acciones</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="a : ${paginaAverias.content}">
+                <td th:text="${a.idAveria}">1</td>
+                <td th:text="${a.electrodomestico}">Lavadora</td>
+                <td th:text="${a.marca != null ? a.marca : '-'}">-</td>
+                <td th:text="${a.nombreUsuario}">Ana García</td>
+                <td th:text="${a.descripcionAveria}">Detalle</td>
+                <td th:text="${#numbers.formatDecimal(a.coste, 1, 2) + ' €'}">0,00 €</td>
+                <td th:text="${#numbers.formatDecimal(a.importe, 1, 2) + ' €'}">0,00 €</td>
+                <td>
+                    <span class="badge"
+                          th:classappend="${a.estado.name() == 'REPARADO'} ? 'badge-ok' : 'badge-pendiente'"
+                          th:text="${a.estado.name()}">PENDIENTE</span>
+                </td>
+                <td th:text="${#temporals.format(a.fecha, 'dd/MM/yyyy HH:mm')}">01/12/2026 10:00</td>
+                <td>
+                    <div class="acciones-inline">
+                        <a th:href="@{/averias/{id}/editar(id=${a.idAveria})}" class="btn btn-secundario" th:text="'Editar'">Editar</a>
+
+                        <form th:action="@{/averias/{id}/estado(id=${a.idAveria})}" method="post">
+                            <input type="hidden" name="nuevoEstado"
+                                   th:value="${a.estado.name() == 'REPARADO'} ? 'EN_CURSO' : 'REPARADO'">
+                            <input type="hidden" name="texto" th:value="${textoFiltro}">
+                            <input type="hidden" name="estado" th:value="${estadoFiltro}">
+                            <input type="hidden" name="idUsuario" th:value="${usuarioFiltro}">
+                            <input type="hidden" name="page" th:value="${paginaAverias.number}">
+                            <input type="hidden" name="size" th:value="${paginaAverias.size}">
+                            <button type="submit"
+                                    th:text="${a.estado.name() == 'REPARADO'} ? 'Reabrir' : 'Marcar reparada'">Cambiar estado</button>
+                        </form>
+
+                        <form th:action="@{/averias/{id}/eliminar(id=${a.idAveria})}" method="post">
+                            <button type="submit" class="btn btn-peligro" th:text="'Borrar'">Borrar</button>
+                        </form>
+                    </div>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="paginacion" th:if="${paginaAverias.totalPages > 1}">
+        <a th:if="${paginaAverias.hasPrevious()}"
+           th:href="@{/averias(page=${paginaAverias.number - 1}, size=${paginaAverias.size}, texto=${textoFiltro}, estado=${estadoFiltro}, idUsuario=${usuarioFiltro})}"
+           th:text="'Anterior'">Anterior</a>
+
+        <a th:if="${paginaAverias.totalPages > 0}"
+           th:each="p : ${#numbers.sequence(0, paginaAverias.totalPages - 1)}"
+           th:href="@{/averias(page=${p}, size=${paginaAverias.size}, texto=${textoFiltro}, estado=${estadoFiltro}, idUsuario=${usuarioFiltro})}"
+           th:classappend="${p == paginaAverias.number} ? 'activo'"
+           th:text="${p + 1}">1</a>
+
+        <a th:if="${paginaAverias.hasNext()}"
+           th:href="@{/averias(page=${paginaAverias.number + 1}, size=${paginaAverias.size}, texto=${textoFiltro}, estado=${estadoFiltro}, idUsuario=${usuarioFiltro})}"
+           th:text="'Siguiente'">Siguiente</a>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: pie}"></footer>
+</body>
+</html>
+

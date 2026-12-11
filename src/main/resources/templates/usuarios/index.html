@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Usuarios')}"></head>
+<body>
+
+<header th:replace="~{fragments/layout :: cabecera}"></header>
+
+<main>
+    <h1>Usuarios (Entidad Padre 1:N)</h1>
+
+    <div th:if="mensajeExito" class="alerta-exito" th:text="${mensajeExito}"></div>
+
+    <h2>Nuevo usuario</h2>
+    <form th:action="@{/usuarios}" th:object="${usuarioForm}" method="post" class="grid-form" novalidate>
+        <div class="campo">
+            <label for="nombre">Nombre *</label>
+            <input id="nombre" type="text" th:field="*{nombre}">
+            <span class="error" th:if="${#fields.hasErrors('nombre')}" th:errors="*{nombre}"></span>
+        </div>
+
+        <div class="campo">
+            <label for="telefono">Teléfono *</label>
+            <input id="telefono" type="text" th:field="*{telefono}">
+            <span class="error" th:if="${#fields.hasErrors('telefono')}" th:errors="*{telefono}"></span>
+        </div>
+
+        <div class="campo">
+            <label for="email">Email</label>
+            <input id="email" type="email" th:field="*{email}">
+            <span class="error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></span>
+        </div>
+
+        <div class="campo">
+            <label for="direccion">Dirección</label>
+            <input id="direccion" type="text" th:field="*{direccion}">
+            <span class="error" th:if="${#fields.hasErrors('direccion')}" th:errors="*{direccion}"></span>
+        </div>
+
+        <div class="campo ancho">
+            <button type="submit">Crear usuario</button>
+        </div>
+    </form>
+
+    <h2>Listado de usuarios y averías asociadas</h2>
+    <div class="tabla-responsive">
+        <table>
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>Nombre</th>
+                <th>Teléfono</th>
+                <th>Email</th>
+                <th>Averías asociadas</th>
+                <th>Eliminar</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="u : ${usuariosResumen}">
+                <td th:text="${u.idUsuario}">1</td>
+                <td th:text="${u.nombre}">Ana</td>
+                <td th:text="${u.telefono}">954100001</td>
+                <td th:text="${u.email != null ? u.email : '-'}">-</td>
+                <td th:text="${u.totalAverias}">0</td>
+                <td>
+                    <form th:action="@{/usuarios/{id}/eliminar(id=${u.idUsuario})}" method="post">
+                        <button type="submit" class="btn btn-peligro" th:text="'Eliminar'">Eliminar</button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: pie}"></footer>
+</body>
+</html>

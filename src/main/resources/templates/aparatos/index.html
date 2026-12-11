@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Aparatos y Marcas')}"></head>
+<body>
+
+<header th:replace="~{fragments/layout :: cabecera}"></header>
+
+<main>
+    <h1>Aparatos y Marcas (Relación N:M)</h1>
+
+    <div th:if="${mensajeExito}" class="alerta-exito" th:text="${mensajeExito}"></div>
+
+    <h2>Nuevo aparato</h2>
+    <form th:action="@{/aparatos}" th:object="${aparatoForm}" method="post" class="grid-form" novalidate>
+        <div class="campo">
+            <label for="nombre">Nombre *</label>
+            <input id="nombre" type="text" th:field="*{nombre}" placeholder="Ej. Lavavajillas">
+            <span class="error" th:if="${#fields.hasErrors('nombre')}" th:errors="*{nombre}"></span>
+        </div>
+
+        <div class="campo">
+            <label for="slug">Slug *</label>
+            <input id="slug" type="text" th:field="*{slug}" placeholder="Ej. lavavajillas">
+            <span class="error" th:if="${#fields.hasErrors('slug')}" th:errors="*{slug}"></span>
+        </div>
+
+        <div class="campo ancho">
+            <label>Marcas asociadas</label>
+            <div class="acciones-inline">
+                <label th:each="m : ${marcasDisponibles}" style="font-weight: 400;">
+                    <input type="checkbox" th:field="*{marcasIds}" th:value="${m.id}">
+                    <span th:text="${m.nombre}">Marca</span>
+                </label>
+            </div>
+        </div>
+
+        <div class="campo ancho">
+            <label for="textoEspecifico">Notas técnicas</label>
+            <textarea id="textoEspecifico" rows="2" th:field="*{textoEspecifico}"></textarea>
+        </div>
+
+        <div class="campo ancho">
+            <button type="submit">Guardar aparato</button>
+        </div>
+    </form>
+
+    <h2>Aparatos registrados</h2>
+    <div class="tabla-responsive">
+        <table>
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>Nombre</th>
+                <th>Slug</th>
+                <th>Marcas</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="ap : ${aparatos}">
+                <td th:text="${ap.id}">1</td>
+                <td th:text="${ap.nombre}">Lavadora</td>
+                <td th:text="${ap.slug}">lavadora</td>
+                <td>
+                    <span th:if="${#lists.isEmpty(ap.marcas)}" th:text="'Sin marcas'">Sin marcas</span>
+                    <span th:each="m, iter : ${ap.marcas}"
+                          th:text="${m.nombre} + (${!iter.last} ? ', ' : '')">Bosch</span>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: pie}"></footer>
+</body>
+</html>

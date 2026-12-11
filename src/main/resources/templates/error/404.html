@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Error 404')}"></head>
+<body>
+
+<header th:replace="~{fragments/layout :: cabecera}"></header>
+
+<main>
+    <div class="alerta-error">
+        <h1 th:text="${tituloError}">Recurso no encontrado (404)</h1>
+        <p th:text="${mensajeError}">El recurso solicitado no existe.</p>
+    </div>
+    <a th:href="@{/averias}" class="btn" th:text="'Volver al inicio'">Volver al inicio</a>
+</main>
+
+<footer th:replace="~{fragments/layout :: pie}"></footer>
+</body>
+</html>

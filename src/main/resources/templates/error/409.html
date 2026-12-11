@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Error 409')}"></head>
+<body>
+
+<header th:replace="~{fragments/layout :: cabecera}"></header>
+
+<main>
+    <div class="alerta-error">
+        <h1 th:text="${tituloError}">Conflicto de integridad de datos (409)</h1>
+        <p th:text="${mensajeError}">No se puede completar la operación por restricción en la base de datos.</p>
+    </div>
+    <a th:href="@{/usuarios}" class="btn" th:text="'Volver a usuarios'">Volver a usuarios</a>
+</main>
+
+<footer th:replace="~{fragments/layout :: pie}"></footer>
+</body>
+</html>
